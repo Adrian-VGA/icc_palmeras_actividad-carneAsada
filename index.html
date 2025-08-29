@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control de Carne Asada</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Poppins', sans-serif; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-orange-50 to-red-50 min-h-screen">
+    <div class="container mx-auto px-4 py-6 max-w-md">
+        <!-- Header -->
+        <div class="text-center mb-6">
+            <h1 class="text-3xl font-bold text-red-800 mb-2">🥩 Control de Carne Asada</h1>
+            <p class="text-gray-600">Gestiona tus ventas fácilmente</p>
+        </div>
+
+        <!-- Resumen -->
+        <div class="bg-white rounded-2xl shadow-lg p-6 mb-6">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">📊 Resumen</h2>
+            <div class="grid grid-cols-2 gap-4">
+                <div class="bg-blue-50 rounded-xl p-4 text-center">
+                    <div class="text-2xl font-bold text-blue-600" id="totalPlatos">0</div>
+                    <div class="text-sm text-blue-500">Total Platos</div>
+                </div>
+                <div class="bg-green-50 rounded-xl p-4 text-center">
+                    <div class="text-2xl font-bold text-green-600" id="totalDinero">$0</div>
+                    <div class="text-sm text-green-500">Total Dinero</div>
+                </div>
+                <div class="bg-yellow-50 rounded-xl p-4 text-center">
+                    <div class="text-2xl font-bold text-yellow-600" id="entregadas">0</div>
+                    <div class="text-sm text-yellow-500">Entregadas</div>
+                </div>
+                <div class="bg-red-50 rounded-xl p-4 text-center">
+                    <div class="text-2xl font-bold text-red-600" id="pendientes">0</div>
+                    <div class="text-sm text-red-500">Pendientes</div>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-4 mt-4">
+                <div class="bg-purple-50 rounded-xl p-4 text-center">
+                    <div class="text-2xl font-bold text-purple-600" id="totalAbonos">$0</div>
+                    <div class="text-sm text-purple-500">Total Abonos</div>
+                </div>
+                <div class="bg-orange-50 rounded-xl p-4 text-center">
+                    <div class="text-2xl font-bold text-orange-600" id="saldoPendiente">$0</div>
+                    <div class="text-sm text-orange-500">Saldo Pendiente</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Formulario -->
+        <div class="bg-white rounded-2xl shadow-lg p-6 mb-6">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">➕ Nueva Venta</h2>
+            <form id="carneForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">👤 Cliente</label>
+                    <input type="text" id="cliente" required class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-red-500 focus:border-transparent" placeholder="Nombre del cliente">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">🥩 Cantidad de Platos</label>
+                    <input type="number" id="cantidad" required min="1" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-red-500 focus:border-transparent" placeholder="Ej: 3">
+                </div>
+                <div class="flex items-center space-x-2">
+                    <input type="checkbox" id="entregado" class="w-5 h-5 text-red-600 rounded focus:ring-red-500">
+                    <label for="entregado" class="text-sm font-medium text-gray-700">✅ Ya entregado</label>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <input type="checkbox" id="pagado" class="w-5 h-5 text-red-600 rounded focus:ring-red-500">
+                    <label for="pagado" class="text-sm font-medium text-gray-700">💰 Ya pagado</label>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">💵 Abono inicial (opcional)</label>
+                    <input type="number" id="abono" min="0" step="5000" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-red-500 focus:border-transparent" placeholder="Ej: 30000">
+                </div>
+                <button type="submit" class="w-full bg-gradient-to-r from-red-500 to-red-600 text-white font-semibold py-3 px-6 rounded-xl hover:from-red-600 hover:to-red-700 transition duration-200 shadow-lg">
+                    Agregar Venta
+                </button>
+            </form>
+        </div>
+
+        <!-- Resumen por Clientes -->
+        <div class="bg-white rounded-2xl shadow-lg p-6 mb-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-semibold text-gray-800">👥 Resumen por Clientes</h2>
+                <button onclick="toggleSeccion('resumenClientes')" class="text-gray-500 hover:text-gray-700 text-2xl font-bold">
+                    <span id="iconResumenClientes">−</span>
+                </button>
+            </div>
+            <div id="resumenClientes" class="space-y-3">
+                <div class="text-center text-gray-500 py-8">
+                    No hay clientes registrados aún
+                </div>
+            </div>
+        </div>
+
+        <!-- Lista de Ventas -->
+        <div class="bg-white rounded-2xl shadow-lg p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-semibold text-gray-800">📋 Registro de Ventas</h2>
+                <button onclick="toggleSeccion('listaVentas')" class="text-gray-500 hover:text-gray-700 text-2xl font-bold">
+                    <span id="iconListaVentas">−</span>
+                </button>
+            </div>
+            <div id="listaVentas" class="space-y-3">
+                <div class="text-center text-gray-500 py-8">
+                    No hay ventas registradas aún
+                </div>
+            </div>
+        </div>
+
+        <!-- Sistema de Respaldo -->
+        <div class="bg-white rounded-2xl shadow-lg p-6 mt-6">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">💾 Copias de Seguridad</h2>
+            <div class="space-y-3">
+                <button onclick="descargarRespaldo()" class="w-full bg-blue-500 text-white font-semibold py-3 px-6 rounded-xl hover:bg-blue-600 transition duration-200 shadow-lg">
+                    📥 Descargar Copia de Seguridad
+                </button>
+                <div class="relative">
+                    <input type="file" id="archivoRespaldo" accept=".json" class="hidden" onchange="cargarRespaldo(event)">
+                    <button onclick="document.getElementById('archivoRespaldo').click()" class="w-full bg-green-500 text-white font-semibold py-3 px-6 rounded-xl hover:bg-green-600 transition duration-200 shadow-lg">
+                        📤 Cargar Copia de Seguridad
+                    </button>
+                </div>
+                <div class="text-xs text-gray-500 text-center mt-2">
+                    Guardado automático activado ✅
+                </div>
+            </div>
+        </div>
+
+        <!-- Botón para limpiar datos -->
+        <div class="mt-6 text-center">
+            <button onclick="limpiarTodosLosDatos()" class="bg-red-500 text-white px-6 py-3 rounded-xl hover:bg-red-600 transition duration-200 font-semibold">
+                🗑️ Limpiar Todo
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const PRECIO_PLATO = 15000;
+        let ventas = JSON.parse(localStorage.getItem('carneAsadaVentas')) || [];
+
+        function formatearPrecio(precio) {
+            return new Intl.NumberFormat('es-CO', {
+                style: 'currency',
+                currency: 'COP',
+                minimumFractionDigits: 0
+            }).format(precio);
+        }
+
+        function actualizarResumen() {
+            const totalPlatos = ventas.reduce((sum, venta) => sum + venta.cantidad, 0);
+            const totalDinero = totalPlatos * PRECIO_PLATO;
+            const entregadas = ventas.filter(venta => venta.entregado).reduce((sum, venta) => sum + venta.cantidad, 0);
+            const pendientes = totalPlatos - entregadas;
+            const totalAbonos = ventas.reduce((sum, venta) => sum + (venta.abonos || []).reduce((abonoSum, abono) => abonoSum + abono.monto, 0), 0);
+            const saldoPendiente = totalDinero - totalAbonos;
+
+            document.getElementById('totalPlatos').textContent = totalPlatos;
+            document.getElementById('totalDinero').textContent = formatearPrecio(totalDinero);
+            document.getElementById('entregadas').textContent = entregadas;
+            document.getElementById('pendientes').textContent = pendientes;
+            document.getElementById('totalAbonos').textContent = formatearPrecio(totalAbonos);
+            document.getElementById('saldoPendiente').textContent = formatearPrecio(saldoPendiente);
+        }
+
+        function mostrarResumenClientes() {
+            const resumen = document.getElementById('resumenClientes');
+            
+            if (ventas.length === 0) {
+                resumen.innerHTML = '<div class="text-center text-gray-500 py-8">No hay clientes registrados aún</div>';
+                return;
+            }
+
+            // Agrupar ventas por cliente
+            const clientesMap = {};
+            ventas.forEach(venta => {
+                const cliente = venta.cliente;
+                if (!clientesMap[cliente]) {
+                    clientesMap[cliente] = {
+                        totalPlatos: 0,
+                        entregadas: 0,
+                        totalDinero: 0,
+                        totalAbonado: 0,
+                        pagado: 0,
+                        ventas: []
+                    };
+                }
+                
+                const totalVenta = venta.cantidad * PRECIO_PLATO;
+                const totalAbonado = (venta.abonos || []).reduce((sum, abono) => sum + abono.monto, 0);
+                
+                clientesMap[cliente].totalPlatos += venta.cantidad;
+                clientesMap[cliente].entregadas += venta.entregado ? venta.cantidad : 0;
+                clientesMap[cliente].totalDinero += totalVenta;
+                clientesMap[cliente].totalAbonado += totalAbonado;
+                clientesMap[cliente].pagado += venta.pagado ? venta.cantidad : 0;
+                clientesMap[cliente].ventas.push(venta);
+            });
+
+            // Convertir a array y ordenar por nombre
+            const clientes = Object.entries(clientesMap).sort((a, b) => a[0].localeCompare(b[0]));
+
+            resumen.innerHTML = clientes.map(([nombre, datos]) => {
+                const saldoPendiente = datos.totalDinero - datos.totalAbonado;
+                const platosPendientes = datos.totalPlatos - datos.entregadas;
+                const platosDeuda = datos.totalPlatos - datos.pagado;
+                
+                return `
+                <div class="border border-gray-200 rounded-xl p-4 bg-gradient-to-r from-red-50 to-orange-50">
+                    <div class="flex justify-between items-start mb-3">
+                        <h3 class="font-bold text-lg text-gray-800">👤 ${nombre}</h3>
+                        <span class="text-xs text-gray-500">${datos.ventas.length} venta${datos.ventas.length > 1 ? 's' : ''}</span>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-3 mb-3">
+                        <div class="bg-white rounded-lg p-3 text-center">
+                            <div class="text-lg font-bold text-blue-600">${datos.totalPlatos}</div>
+                            <div class="text-xs text-blue-500">Total Platos</div>
+                        </div>
+                        <div class="bg-white rounded-lg p-3 text-center">
+                            <div class="text-lg font-bold text-green-600">${datos.entregadas}</div>
+                            <div class="text-xs text-green-500">Entregadas</div>
+                        </div>
+                        <div class="bg-white rounded-lg p-3 text-center">
+                            <div class="text-lg font-bold text-purple-600">${datos.pagado}</div>
+                            <div class="text-xs text-purple-500">Pagadas</div>
+                        </div>
+                        <div class="bg-white rounded-lg p-3 text-center">
+                            <div class="text-lg font-bold text-red-600">${platosDeuda}</div>
+                            <div class="text-xs text-red-500">Debe</div>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-3 text-sm">
+                        <div class="bg-white rounded-lg p-2 text-center">
+                            <div class="font-semibold text-green-700">${formatearPrecio(datos.totalAbonado)}</div>
+                            <div class="text-xs text-green-600">Abonado</div>
+                        </div>
+                        <div class="bg-white rounded-lg p-2 text-center">
+                            <div class="font-semibold text-orange-700">${formatearPrecio(saldoPendiente)}</div>
+                            <div class="text-xs text-orange-600">Saldo</div>
+                        </div>
+                    </div>
+                    
+                    ${platosPendientes > 0 ? `<div class="mt-2 text-xs text-yellow-600 bg-yellow-50 rounded-lg p-2 text-center">⏳ Pendientes por entregar: ${platosPendientes}</div>` : ''}
+                </div>
+                `;
+            }).join('');
+        }
+
+        function mostrarVentas() {
+            const lista = document.getElementById('listaVentas');
+            
+            if (ventas.length === 0) {
+                lista.innerHTML = '<div class="text-center text-gray-500 py-8">No hay ventas registradas aún</div>';
+                return;
+            }
+
+            lista.innerHTML = ventas.map((venta, index) => {
+                const totalVenta = venta.cantidad * PRECIO_PLATO;
+                const totalAbonado = (venta.abonos || []).reduce((sum, abono) => sum + abono.monto, 0);
+                const saldoPendiente = totalVenta - totalAbonado;
+                
+                return `
+                <div class="border border-gray-200 rounded-xl p-4 ${venta.entregado ? 'bg-green-50' : 'bg-yellow-50'}">
+                    <div class="flex justify-between items-start mb-2">
+                        <div class="flex-1">
+                            <div id="vistaVenta${index}">
+                                <h3 class="font-semibold text-gray-800">${venta.cliente}</h3>
+                                <p class="text-sm text-gray-600">${venta.cantidad} platos - ${formatearPrecio(totalVenta)}</p>
+                                ${totalAbonado > 0 ? `<p class="text-xs text-purple-600">Abonado: ${formatearPrecio(totalAbonado)} | Saldo: ${formatearPrecio(saldoPendiente)}</p>` : ''}
+                            </div>
+                            <div id="edicionVenta${index}" style="display: none;" class="space-y-2">
+                                <input type="text" id="editCliente${index}" value="${venta.cliente}" 
+                                       class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500">
+                                <div class="flex space-x-2">
+                                    <input type="number" id="editCantidad${index}" value="${venta.cantidad}" min="1"
+                                           class="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500">
+                                    <span class="px-3 py-2 text-sm text-gray-600">platos</span>
+                                </div>
+                                <div class="flex space-x-2">
+                                    <button onclick="guardarEdicion(${index})" 
+                                            class="bg-green-500 text-white px-3 py-1 rounded-lg hover:bg-green-600 text-sm">
+                                        ✅ Guardar
+                                    </button>
+                                    <button onclick="cancelarEdicion(${index})" 
+                                            class="bg-gray-500 text-white px-3 py-1 rounded-lg hover:bg-gray-600 text-sm">
+                                        ❌ Cancelar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex space-x-1" id="botonesVenta${index}">
+                            <button onclick="editarVenta(${index})" id="btnEditar${index}" class="text-blue-500 hover:text-blue-700 text-lg p-2 hover:bg-blue-50 rounded">
+                                ✏️
+                            </button>
+                            <button onclick="eliminarVenta(${index})" class="text-red-500 hover:text-red-700 text-lg p-2 hover:bg-red-50 rounded">
+                                🗑️
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center mb-2">
+                        <div class="flex space-x-4">
+                            <label class="flex items-center space-x-1 text-sm">
+                                <input type="checkbox" ${venta.entregado ? 'checked' : ''} 
+                                       onchange="toggleEntregado(${index})" 
+                                       class="w-4 h-4 text-red-600 rounded">
+                                <span class="${venta.entregado ? 'text-green-600' : 'text-gray-500'}">Entregado</span>
+                            </label>
+                            <label class="flex items-center space-x-1 text-sm">
+                                <input type="checkbox" ${venta.pagado ? 'checked' : ''} 
+                                       onchange="togglePagado(${index})" 
+                                       class="w-4 h-4 text-red-600 rounded">
+                                <span class="${venta.pagado ? 'text-green-600' : 'text-gray-500'}">Pagado</span>
+                            </label>
+                        </div>
+                        <div class="text-xs text-gray-400">
+                            ${new Date(venta.fecha).toLocaleDateString()}
+                        </div>
+                    </div>
+                    ${!venta.pagado && saldoPendiente > 0 ? `
+                    <div class="flex space-x-2 mt-2">
+                        <input type="number" id="nuevoAbono${index}" min="5000" step="5000" max="${saldoPendiente}" 
+                               placeholder="Monto abono" 
+                               class="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                        <button onclick="agregarAbono(${index})" 
+                                class="bg-purple-500 text-white px-4 py-2 rounded-lg hover:bg-purple-600 text-sm">
+                            💵 Abonar
+                        </button>
+                    </div>
+                    ` : ''}
+                    ${(venta.abonos || []).length > 0 ? `
+                    <div class="mt-2 pt-2 border-t border-gray-200">
+                        <p class="text-xs font-medium text-gray-600 mb-1">Historial de abonos:</p>
+                        ${(venta.abonos || []).map(abono => `
+                            <div class="text-xs text-gray-500 flex justify-between">
+                                <span>${formatearPrecio(abono.monto)}</span>
+                                <span>${new Date(abono.fecha).toLocaleDateString()}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                    ` : ''}
+                </div>
+                `;
+            }).join('');
+        }
+
+        function toggleEntregado(index) {
+            ventas[index].entregado = !ventas[index].entregado;
+            guardarDatos();
+            actualizarResumen();
+            mostrarResumenClientes();
+            mostrarVentas();
+        }
+
+        function togglePagado(index) {
+            ventas[index].pagado = !ventas[index].pagado;
+            guardarDatos();
+            mostrarResumenClientes();
+            mostrarVentas();
+        }
+
+        function agregarAbono(index) {
+            const montoInput = document.getElementById(`nuevoAbono${index}`);
+            const monto = parseInt(montoInput.value);
+            
+            if (!monto || monto <= 0) {
+                alert('Por favor ingresa un monto válido');
+                return;
+            }
+
+            const totalVenta = ventas[index].cantidad * PRECIO_PLATO;
+            const totalAbonado = (ventas[index].abonos || []).reduce((sum, abono) => sum + abono.monto, 0);
+            const saldoPendiente = totalVenta - totalAbonado;
+
+            if (monto > saldoPendiente) {
+                alert(`El abono no puede ser mayor al saldo pendiente: ${formatearPrecio(saldoPendiente)}`);
+                return;
+            }
+
+            if (!ventas[index].abonos) {
+                ventas[index].abonos = [];
+            }
+
+            ventas[index].abonos.push({
+                monto: monto,
+                fecha: new Date().toISOString()
+            });
+
+            // Si el abono completa el pago, marcar como pagado
+            const nuevoTotalAbonado = totalAbonado + monto;
+            if (nuevoTotalAbonado >= totalVenta) {
+                ventas[index].pagado = true;
+            }
+
+            guardarDatos();
+            actualizarResumen();
+            mostrarResumenClientes();
+            mostrarVentas();
+            
+            alert(`✅ Abono de ${formatearPrecio(monto)} registrado exitosamente`);
+        }
+
+        function eliminarVenta(index) {
+            const venta = ventas[index];
+            const mensaje = `¿Estás seguro de eliminar esta venta?\n\nCliente: ${venta.cliente}\nCantidad: ${venta.cantidad} platos\nTotal: ${formatearPrecio(venta.cantidad * PRECIO_PLATO)}\n\n⚠️ Esta acción no se puede deshacer.`;
+            
+            if (confirm(mensaje)) {
+                ventas.splice(index, 1);
+                guardarDatos();
+                actualizarResumen();
+                mostrarResumenClientes();
+                mostrarVentas();
+                alert('✅ Venta eliminada exitosamente');
+            }
+        }
+
+        function guardarDatos() {
+            localStorage.setItem('carneAsadaVentas', JSON.stringify(ventas));
+        }
+
+        function limpiarDatos() {
+            if (confirm('¿Estás seguro de eliminar todos los datos? Esta acción no se puede deshacer.')) {
+                ventas = [];
+                guardarDatos();
+                actualizarResumen();
+                mostrarResumenClientes();
+                mostrarVentas();
+                alert('✅ Todos los datos han sido eliminados');
+            }
+        }
+
+        function limpiarTodosLosDatos() {
+            const mensaje = `⚠️ ATENCIÓN: Vas a eliminar TODOS los datos\n\n` +
+                          `• ${ventas.length} ventas registradas\n` +
+                          `• Todo el historial de clientes\n` +
+                          `• Todos los abonos y pagos\n\n` +
+                          `Esta acción NO se puede deshacer.\n\n` +
+                          `¿Estás completamente seguro?`;
+            
+            if (confirm(mensaje)) {
+                ventas = [];
+                localStorage.removeItem('carneAsadaVentas');
+                actualizarResumen();
+                mostrarResumenClientes();
+                mostrarVentas();
+                alert('✅ Todos los datos han sido eliminados exitosamente');
+            }
+        }
+
+        function descargarRespaldo() {
+            const fechaActual = new Date().toISOString().split('T')[0];
+            const datos = {
+                fecha: new Date().toISOString(),
+                version: "1.0",
+                producto: "carne-asada",
+                ventas: ventas,
+                resumen: {
+                    totalPlatos: ventas.reduce((sum, venta) => sum + venta.cantidad, 0),
+                    totalDinero: ventas.reduce((sum, venta) => sum + venta.cantidad, 0) * PRECIO_PLATO
+                }
+            };
+
+            const blob = new Blob([JSON.stringify(datos, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `carne-asada-respaldo-${fechaActual}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            // Mostrar confirmación
+            alert('✅ Copia de seguridad descargada exitosamente');
+        }
+
+        function cargarRespaldo(event) {
+            const archivo = event.target.files[0];
+            if (!archivo) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const datos = JSON.parse(e.target.result);
+                    
+                    // Validar estructura del archivo
+                    if (!datos.ventas || !Array.isArray(datos.ventas)) {
+                        throw new Error('Formato de archivo inválido');
+                    }
+
+                    // Confirmar carga
+                    const totalVentas = datos.ventas.length;
+                    const fechaRespaldo = datos.fecha ? new Date(datos.fecha).toLocaleDateString() : 'Desconocida';
+                    
+                    if (confirm(`¿Cargar copia de seguridad?\n\nFecha: ${fechaRespaldo}\nVentas: ${totalVentas}\n\n⚠️ Esto reemplazará todos los datos actuales`)) {
+                        ventas = datos.ventas;
+                        guardarDatos();
+                        actualizarResumen();
+                        mostrarResumenClientes();
+                        mostrarVentas();
+                        alert('✅ Copia de seguridad cargada exitosamente');
+                    }
+                } catch (error) {
+                    alert('❌ Error al cargar el archivo. Verifica que sea una copia de seguridad válida.');
+                    console.error('Error:', error);
+                }
+            };
+            reader.readAsText(archivo);
+            
+            // Limpiar input para permitir cargar el mismo archivo nuevamente
+            event.target.value = '';
+        }
+
+        document.getElementById('carneForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const cliente = document.getElementById('cliente').value;
+            const cantidad = parseInt(document.getElementById('cantidad').value);
+            const entregado = document.getElementById('entregado').checked;
+            const pagado = document.getElementById('pagado').checked;
+            const abonoInicial = parseInt(document.getElementById('abono').value) || 0;
+
+            const nuevaVenta = {
+                cliente,
+                cantidad,
+                entregado,
+                pagado,
+                fecha: new Date().toISOString(),
+                abonos: abonoInicial > 0 ? [{
+                    monto: abonoInicial,
+                    fecha: new Date().toISOString()
+                }] : []
+            };
+
+            ventas.push(nuevaVenta);
+            guardarDatos();
+            actualizarResumen();
+            mostrarResumenClientes();
+            mostrarVentas();
+
+            // Limpiar formulario
+            this.reset();
+        });
+
+        function toggleSeccion(seccionId) {
+            const seccion = document.getElementById(seccionId);
+            const icono = document.getElementById('icon' + seccionId.charAt(0).toUpperCase() + seccionId.slice(1));
+            
+            if (seccion.style.display === 'none') {
+                seccion.style.display = 'block';
+                icono.textContent = '−';
+            } else {
+                seccion.style.display = 'none';
+                icono.textContent = '+';
+            }
+        }
+
+        function editarVenta(index) {
+            // Ocultar vista normal y mostrar formulario de edición
+            document.getElementById(`vistaVenta${index}`).style.display = 'none';
+            document.getElementById(`edicionVenta${index}`).style.display = 'block';
+            document.getElementById(`botonesVenta${index}`).style.display = 'none';
+        }
+
+        function cancelarEdicion(index) {
+            // Mostrar vista normal y ocultar formulario de edición
+            document.getElementById(`vistaVenta${index}`).style.display = 'block';
+            document.getElementById(`edicionVenta${index}`).style.display = 'none';
+            document.getElementById(`botonesVenta${index}`).style.display = 'flex';
+            
+            // Restaurar valores originales
+            document.getElementById(`editCliente${index}`).value = ventas[index].cliente;
+            document.getElementById(`editCantidad${index}`).value = ventas[index].cantidad;
+        }
+
+        function guardarEdicion(index) {
+            const nuevoCliente = document.getElementById(`editCliente${index}`).value.trim();
+            const nuevaCantidad = parseInt(document.getElementById(`editCantidad${index}`).value);
+            
+            if (!nuevoCliente) {
+                alert('El nombre del cliente no puede estar vacío');
+                return;
+            }
+            
+            if (!nuevaCantidad || nuevaCantidad <= 0) {
+                alert('La cantidad debe ser mayor a 0');
+                return;
+            }
+            
+            // Actualizar los datos
+            ventas[index].cliente = nuevoCliente;
+            ventas[index].cantidad = nuevaCantidad;
+            
+            // Guardar cambios
+            guardarDatos();
+            actualizarResumen();
+            mostrarResumenClientes();
+            mostrarVentas();
+            
+            alert('✅ Venta actualizada exitosamente');
+        }
+
+        // Inicializar la aplicación
+        actualizarResumen();
+        mostrarResumenClientes();
+        mostrarVentas();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'976d42bca20316ac',t:'MTc1NjQ4MzIyMC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
